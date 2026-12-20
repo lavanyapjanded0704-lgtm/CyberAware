@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="{{ current_user.preferred_language | default('en') if current_user else 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="CyberAware helps you build safer digital habits and recognize suspicious messages, links, and emails." data-i18n-content="navigation.page_description">
+  <title data-i18n="navigation.page_title">CyberAware — Stay one step ahead</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dashboard-body">
+  <a class="skip-link" href="#main-content" data-i18n="navigation.skip_to_content">Skip to content</a>
+
+  <div class="dashboard-shell">
+    <header class="site-header">
+      <div class="nav-wrap sidebar-inner">
+      <a class="brand" href="#home" aria-label="CyberAware home" data-i18n-aria-label="navigation.home_aria">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3.5 26 7v7.6c0 6.4-4.1 11.6-10 14-5.9-2.4-10-7.6-10-14V7l10-3.5Z" stroke="currentColor" stroke-width="2"/>
+            <path d="m11.5 15.8 3 3 6-6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Cyber<span class="brand-accent">Aware</span></span>
+      </a>
+
+      <p class="sidebar-caption" data-i18n="navigation.workspace">PERSONAL SECURITY WORKSPACE</p>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu" data-i18n-aria-label="navigation.open_navigation_menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation" data-i18n-aria-label="navigation.main_navigation">
+        <a class="is-active" aria-current="page" data-nav-section="home" href="#home"><span class="nav-icon" aria-hidden="true">⌂</span><span data-i18n="navigation.home">Home</span></a>
+        <a data-nav-section="detection" href="#detection"><span class="nav-icon" aria-hidden="true">◈</span><span data-i18n="navigation.detect">Detect</span></a>
+        <a data-nav-section="awareness" href="#awareness"><span class="nav-icon" aria-hidden="true">✦</span><span data-i18n="navigation.awareness">Awareness</span></a>
+        <a data-nav-section="quiz" href="#learning-modules"><span class="nav-icon" aria-hidden="true">✓</span><span data-i18n="navigation.quiz">Quiz</span></a>
+        <a data-nav-section="history" href="#history"><span class="nav-icon" aria-hidden="true">↻</span><span data-i18n="navigation.history">History</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <a class="sidebar-help-link" href="/government-help" data-i18n="navigation.safety_contacts">Safety contacts <span aria-hidden="true">↗</span></a>
+        {% if current_user %}
+          <div class="sidebar-language-control">
+            <label for="learning-language" data-i18n="navigation.language">Language</label>
+            {% set preferred_language = current_user.preferred_language | default('en') %}
+            <select id="learning-language" name="learning-language" data-persist-language="true">
+              <option value="en" {% if preferred_language == 'en' %}selected{% endif %}>English</option>
+              <option value="hi" {% if preferred_language == 'hi' %}selected{% endif %}>हिन्दी</option>
+              <option value="kn" {% if preferred_language == 'kn' %}selected{% endif %}>ಕನ್ನಡ</option>
+              <option value="ta" {% if preferred_language == 'ta' %}selected{% endif %}>தமிழ்</option>
+              <option value="te" {% if preferred_language == 'te' %}selected{% endif %}>తెలుగు</option>
+            </select>
+          </div>
+          <div class="sidebar-account">
+            <span class="sidebar-avatar" aria-hidden="true">{{ current_user.name[:1] | upper }}</span>
+            <span class="sidebar-account-name">{{ current_user.name }}</span>
+          </div>
+          <form class="nav-logout-form" action="/logout" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="nav-cta" type="submit" data-i18n="navigation.log_out">Log out <span aria-hidden="true">↗</span></button>
+          </form>
+        {% else %}
+          <a class="nav-cta" href="/login" data-i18n="navigation.log_in">Log in <span aria-hidden="true">↗</span></a>
+        {% endif %}
+      </div>
+      </div>
+    </header>
+
+    <div class="dashboard-workspace">
+    <main id="main-content">
+    <section class="hero section-shell" id="home">
+      <div class="hero-grid container">
+        <div class="hero-copy">
+          <h1 data-i18n="navigation.hero_title">Stay alert. Think before<br>you click.</h1>
+          <p class="hero-description" data-i18n="navigation.hero_description">Your digital safety starts with awareness and smart detection.</p>
+        </div>
+      </div>
+    </section>
+
+    {% if current_user %}
+    <section class="section section-dashboard" id="dashboard" aria-labelledby="dashboard-title">
+      <div class="container">
+        <div class="section-heading dashboard-section-heading">
+          <div>
+            <p class="eyebrow" data-i18n="dashboard.live_overview">LIVE ACCOUNT OVERVIEW</p>
+            <h2 id="dashboard-title"><span data-i18n="dashboard.security">Security</span> <span data-i18n="dashboard.overview">overview</span></h2>
+          </div>
+          <p data-i18n="dashboard.overview_description">Account activity shown here comes from your saved scan history. No security score is invented.</p>
+        </div>
+        <p class="dashboard-error" id="dashboard-error" role="alert" hidden></p>
+        <section class="dashboard-profile" aria-label="Account information" data-i18n-aria-label="dashboard.account_information">
+          <div>
+            <p class="dashboard-panel-kicker" data-i18n="dashboard.signed_in_account">SIGNED-IN ACCOUNT</p>
+            <h3 id="dashboard-user-name" data-i18n="dashboard.loading_account">Loading account…</h3>
+            <p id="dashboard-user-email"></p>
+          </div>
+          <p class="dashboard-profile-since"><span data-i18n="dashboard.member_since">Member since</span> <strong id="dashboard-user-since">—</strong></p>
+        </section>
+        <div class="dashboard-stat-grid" aria-live="polite">
+          <article class="dashboard-stat-card dashboard-stat-total">
+            <span data-i18n="dashboard.scans_recorded">Scans recorded</span>
+            <strong id="dashboard-total-scans">—</strong>
+            <small data-i18n="dashboard.account_history">Your account history</small>
+          </article>
+          <article class="dashboard-stat-card dashboard-stat-url">
+            <span data-i18n="dashboard.url_analyses">URL analyses</span>
+            <strong id="dashboard-url-scans">—</strong>
+            <small data-i18n="dashboard.url_sources">Direct URLs and message links</small>
+          </article>
+          <article class="dashboard-stat-card dashboard-stat-qr">
+            <span data-i18n="dashboard.qr_scans">QR scans</span>
+            <strong id="dashboard-qr-scans">—</strong>
+            <small data-i18n="dashboard.qr_images">Decoded QR images</small>
+          </article>
+          <article class="dashboard-stat-card dashboard-stat-url">
+            <span data-i18n="dashboard.low_risk">Low risk</span>
+            <strong id="dashboard-safe-scans">—</strong>
+            <small data-i18n="dashboard.low_risk_note">Not a guarantee of safety</small>
+          </article>
+          <article class="dashboard-stat-card dashboard-stat-qr">
+            <span data-i18n="dashboard.needs_review">Needs review</span>
+            <strong id="dashboard-suspicious-scans">—</strong>
+            <small data-i18n="dashboard.review_band">Medium-risk band</small>
+          </article>
+          <article class="dashboard-stat-card">
+            <span data-i18n="dashboard.high_risk">High risk</span>
+            <strong id="dashboard-high-risk-scans">—</strong>
+            <small data-i18n="dashboard.high_risk_band">High or critical band</small>
+          </article>
+        </div>
+        <p class="dashboard-summary-note"><strong id="dashboard-unclassified-scans">—</strong> <span data-i18n="dashboard.unclassified_note">scans are unclassified. Low-risk results do not guarantee safety.</span></p>
+        <div class="dashboard-content-grid">
+          <section class="dashboard-panel" aria-labelledby="dashboard-categories-title">
+            <div class="dashboard-panel-heading">
+              <div>
+                <p class="dashboard-panel-kicker" data-i18n="dashboard.detection_breakdown">DETECTION BREAKDOWN</p>
+                <h3 id="dashboard-categories-title" data-i18n="dashboard.scans_by_category">Scans by category</h3>
+              </div>
+            </div>
+            <div class="dashboard-category-list" id="dashboard-category-stats">
+              <p class="dashboard-empty-state" data-i18n="dashboard.loading_stored_activity">Loading stored activity…</p>
+            </div>
+          </section>
+          <section class="dashboard-panel" id="history" aria-labelledby="dashboard-history-title">
+            <div class="dashboard-panel-heading">
+              <div>
+                <p class="dashboard-panel-kicker" data-i18n="dashboard.latest_activity">LATEST ACTIVITY · PRIVATE TO YOU</p>
+                <h3 id="dashboard-history-title" data-i18n="dashboard.recent_activity">Recent activity</h3>
+              </div>
+              <button class="text-link-button" id="dashboard-history-view-all" type="button"><span data-i18n="dashboard.view_all_history">View all history</span> <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="dashboard-history-list" id="dashboard-recent-scans">
+              <p class="dashboard-empty-state" data-i18n="dashboard.loading_recent_scans">Loading recent scans…</p>
+            </div>
+          </section>
+          <dialog class="dashboard-history-dialog" id="dashboard-history-dialog" aria-labelledby="dashboard-history-dialog-title">
+            <div class="dashboard-history-dialog-shell">
+              <div class="dashboard-report-heading">
+                <div>
+                  <p class="dashboard-panel-kicker" data-i18n="dashboard.your_account_activity">YOUR ACCOUNT ACTIVITY</p>
+                  <h2 id="dashboard-history-dialog-title" data-i18n="dashboard.scan_history">Scan history</h2>
+                </div>
+                <button class="dashboard-report-close" id="dashboard-history-close" type="button" aria-label="Close scan history" data-i18n-aria-label="dashboard.close_scan_history">×</button>
+              </div>
+              <p class="dashboard-report-error" id="dashboard-history-error" role="alert" hidden></p>
+              <div class="dashboard-history-list" id="dashboard-history-all-list">
+                <p class="dashboard-empty-state" data-i18n="dashboard.loading_scan_history">Loading scan history…</p>
+              </div>
+              <button class="button button-secondary dashboard-history-more" id="dashboard-history-more" type="button" hidden data-i18n="dashboard.load_more">Load more</button>
+            </div>
+          </dialog>
+        </div>
+        <div class="dashboard-content-grid dashboard-learning-grid">
+          <section class="dashboard-panel" aria-labelledby="dashboard-learning-title">
+            <div class="dashboard-panel-heading">
+              <div>
+                <p class="dashboard-panel-kicker" data-i18n="dashboard.learner_progress">LEARNER PROGRESS</p>
+                <h3 id="dashboard-learning-title" data-i18n="dashboard.your_learning_progress">Your learning progress</h3>
+              </div>
+            </div>
+            <div class="dashboard-learning-list" id="dashboard-learning-progress">
+              <p class="dashboard-empty-state" data-i18n="dashboard.loading_learning_progress">Loading learning progress…</p>
+            </div>
+          </section>
+          <section class="dashboard-panel" aria-labelledby="dashboard-quiz-title">
+            <div class="dashboard-panel-heading">
+              <div>
+                <p class="dashboard-panel-kicker" data-i18n="dashboard.knowledge_checks">KNOWLEDGE CHECKS</p>
+                <h3 id="dashboard-quiz-title" data-i18n="dashboard.recent_quiz_scores">Recent quiz scores</h3>
+              </div>
+            </div>
+            <div class="dashboard-quiz-list" id="dashboard-quiz-scores">
+              <p class="dashboard-empty-state" data-i18n="dashboard.loading_quiz_scores">Loading quiz scores…</p>
+            </div>
+          </section>
+        </div>
+        <p class="dashboard-privacy-note" data-i18n="dashboard.dashboard_privacy">Reports are private to your account. Raw URLs, message text, QR contents, and uploaded QR images are not saved; only scan type, date, risk, and a redacted report are retained.</p>
+      </div>
+    </section>
+    <dialog class="dashboard-report-dialog" id="dashboard-report-dialog" aria-labelledby="dashboard-report-title">
+      <div class="dashboard-report-shell">
+        <div class="dashboard-report-heading">
+          <div>
+            <p class="dashboard-panel-kicker" data-i18n="dashboard.saved_scan_report">SAVED SCAN REPORT</p>
+            <h2 id="dashboard-report-title" data-i18n="dashboard.scan_report">Scan report</h2>
+          </div>
+          <button class="dashboard-report-close" type="button" aria-label="Close report" data-i18n-aria-label="dashboard.close_report">×</button>
+        </div>
+        <p class="dashboard-report-error" id="dashboard-report-error" role="alert" hidden></p>
+        <div id="dashboard-report-content">
+          <p class="dashboard-empty-state" data-i18n="dashboard.loading_report">Loading report…</p>
+        </div>
+        <p class="dashboard-report-privacy" data-i18n="dashboard.report_privacy">This report excludes the submitted URL, decoded QR text, and original image.</p>
+      </div>
+    </dialog>
+    {% else %}
+    <section class="section section-dashboard" id="history" aria-labelledby="guest-dashboard-title">
+      <div class="container">
+        <div class="section-heading dashboard-section-heading">
+          <div>
+            <p class="eyebrow" data-i18n="dashboard.guest_account">YOUR ACCOUNT</p>
+            <h2 id="guest-dashboard-title" data-i18n="dashboard.guest_heading">Sign in to view your activity</h2>
+          </div>
+          <p data-i18n="dashboard.guest_description">Scan history and account-specific activity are available after you log in.</p>
+        </div>
+        <a class="button button-primary" href="/login" data-i18n="navigation.log_in">Log in</a>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="section section-detection" id="detection" aria-labelledby="detection-title">
+      <div class="container">
+        <h2 class="visually-hidden" id="detection-title" data-i18n="navigation.detection_heading">Detection tools</h2>
+
+        <div class="detection-grid">
+          <article class="detection-card">
+            <div class="feature-icon icon-cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 data-i18n="navigation.phishing_card_heading">Phishing Detection</h3>
+            <p data-i18n="navigation.phishing_card_description">Review suspicious URLs and message links without visiting the destination.</p>
+            <a href="#phishing-tool" class="text-link"><span data-i18n="navigation.open_module">Open module</span> <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="detection-card">
+            <div class="feature-icon icon-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 21 7v5c0 5-3.5 8-9 10-5.5-2-9-5-9-10V7l9-4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 data-i18n="navigation.arrest_card_heading">Digital Arrest</h3>
+            <p data-i18n="navigation.arrest_card_description">Assess scam-like language, impersonation, and pressure in suspicious messages.</p>
+            <a href="#arrest-tool" class="text-link"><span data-i18n="navigation.open_module">Open module</span> <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="detection-card">
+            <div class="feature-icon icon-cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="2.5" width="12" height="19" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M10 5h4m-3 13h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 data-i18n="navigation.apk_card_heading">APK Analysis</h3>
+            <p data-i18n="navigation.apk_card_description">Inspect Android package metadata, permissions, and explainable static indicators.</p>
+            <a href="#app-tool" class="text-link"><span data-i18n="navigation.open_module">Open module</span> <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="detection-card">
+            <div class="feature-icon icon-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><path d="M14 14h3v3h-3zm4 0h3m-7 4h3m2 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 data-i18n="navigation.qr_card_heading">QR Scanner</h3>
+            <p data-i18n="navigation.qr_card_description">Decode QR content and inspect destination URLs without opening them.</p>
+            <a href="#qr-tool" class="text-link"><span data-i18n="navigation.open_module">Open module</span> <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+
+        <section class="awareness-quiz-card" id="awareness" aria-labelledby="awareness-quiz-title">
+          <div class="awareness-quiz-copy">
+            <h2 id="awareness-quiz-title" data-i18n="navigation.awareness_quiz_heading">Cyber Awareness &amp; Quiz</h2>
+            <p data-i18n="navigation.awareness_quiz_description">Learn scam warning signs and test your knowledge.</p>
+          </div>
+          <div class="awareness-quiz-actions">
+            <a href="#learning-modules" class="awareness-quiz-link">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5Zm0 0V22m0-16.5h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-i18n="navigation.learning_materials">Learning materials</span>
+            </a>
+            <a href="#learning-modules" class="awareness-quiz-link" data-quiz-entry>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M9 4.5V3h6v1.5M9 10h6m-6 4h6m-6 4h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>Quiz</span>
+            </a>
+          </div>
+        </section>
+
+        <div class="tool-stack">
+          <section class="tool-panel tool-panel--professional tool-panel--phishing" id="phishing-tool" aria-labelledby="phishing-title" lang="en">
+            <div class="tool-heading">
+              <div class="tool-icon icon-cyan" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <span class="demo-tag"><span class="demo-dot"></span> <span data-i18n="phishing.demo_badge">URL-ONLY BASELINE · UCI PHIUSIIL DATASET</span></span>
+                <h3 id="phishing-title" data-i18n="phishing.title">Phishing URL Checker</h3>
+                <p data-i18n="phishing.description">Check suspicious web addresses, links found in messages, and QR destinations without opening them. Only URLs are analyzed; changing the interface language does not change how URLs are analyzed. Results are guidance, not a guarantee of safety.</p>
+              </div>
+            </div>
+            <form class="tool-form" id="phishing-form" action="/api/detect/phishing" method="post" enctype="multipart/form-data" novalidate>
+              <div class="field-grid">
+                <div class="form-field">
+                  <label for="phishing-url"><span data-i18n="phishing.website_label">Website URL</span> <span class="optional-label" data-i18n="phishing.optional">Optional</span></label>
+                  <input id="phishing-url" name="url" type="text" inputmode="url" autocomplete="url" maxlength="2048" placeholder="https://example.com" data-i18n-placeholder="phishing.website_placeholder">
+                  <small data-i18n="phishing.website_guidance">Enter the full address, such as https://example.com.</small>
+                </div>
+                <div class="form-field">
+                  <label for="phishing-message"><span data-i18n="phishing.message_label">Message containing links</span> <span class="optional-label" data-i18n="phishing.optional">Optional</span></label>
+                  <textarea id="phishing-message" name="message" rows="3" maxlength="3000" placeholder="Paste a message to check for web links..." data-i18n-placeholder="phishing.message_placeholder"></textarea>
+                  <small data-i18n="phishing.message_guidance">Only web URLs found in the message are analyzed; the message itself is not classified.</small>
+                  <small data-i18n="phishing.message_privacy">Remove personal or confidential details before testing.</small>
+                </div>
+                <div class="form-field form-field-wide">
+                  <label for="phishing-qr"><span data-i18n="phishing.qr_label">QR image</span> <span class="optional-label" data-i18n="phishing.qr_optional_formats_size">Optional · PNG, JPG, or WebP · 5 MB max</span></label>
+                  <input id="phishing-qr" name="qr-image" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose a QR image for URL analysis" data-i18n-aria-label="phishing.qr_file_accessible_label">
+                  <small data-i18n="phishing.qr_privacy">The image is decoded locally by Flask. It is not saved or sent to external services; its destination is never opened.</small>
+                </div>
+              </div>
+              <div class="form-field form-field-wide">
+                <label class="permission-option" for="phishing-external">
+                  <input id="phishing-external" name="check_external_reputation" type="checkbox" value="true">
+                  <span data-i18n="phishing.external_label">Also check external reputation services (optional)</span>
+                </label>
+                <small data-i18n="phishing.external_privacy_notice">Only the public origin of a directly entered URL is sent; paths, query strings, messages, embedded links, and QR destinations are excluded. VirusTotal may add queried indicators to its dataset; URLScan searches existing reports only. Google Safe Browsing API access is for non-commercial use. Do not use this for private or confidential links.</small>
+              </div>
+              <p class="form-error" id="phishing-error" role="alert" hidden></p>
+              <div class="tool-form-actions">
+                <span class="input-hint" data-i18n="phishing.input_safety">Destinations are analyzed without being opened.</span>
+                <button class="button button-primary tool-submit" type="submit">
+                  <span class="button-label" data-i18n="phishing.submit">Analyze safely</span>
+                  <span class="loading-spinner" aria-hidden="true" hidden></span>
+                </button>
+              </div>
+              <section class="result-card" id="phishing-result" aria-live="polite" hidden>
+                <div class="result-topline"><span class="result-kicker" id="phishing-result-kicker"></span><span class="risk-pill risk-neutral" id="phishing-risk-level"></span></div>
+                <h4 id="phishing-result-title"></h4>
+                <p class="result-prediction"><strong data-i18n="phishing.prediction_label">Model prediction:</strong> <span id="phishing-prediction"></span> · <span id="phishing-probability"></span></p>
+                <p class="result-risk-basis" id="phishing-risk-basis"></p>
+                <p id="phishing-result-summary"></p>
+                <p class="result-disclaimer" id="phishing-qr-destination" hidden></p>
+                <h5 class="result-subheading" data-i18n="phishing.urls_heading">URLs analyzed</h5>
+                <ul class="result-list" id="phishing-analyses"></ul>
+                <h5 class="result-subheading" data-i18n="phishing.reasons_heading">Detection reasons (rule-based context)</h5>
+                <ul class="result-list" id="phishing-reasons"></ul>
+                <h5 class="result-subheading" data-i18n="phishing.safety_heading">Safety recommendations</h5>
+                <ul class="result-list" id="phishing-safety-recommendations"></ul>
+                <h5 class="result-subheading" data-i18n="phishing.external_heading">External reputation checks</h5>
+                <p id="phishing-external-scope"></p>
+                <ul class="result-list" id="phishing-external-status"></ul>
+                <p class="result-disclaimer" id="google-safe-browsing-attribution" hidden>
+                  <span data-i18n="phishing.attribution_intro">Advisory provided by Google; see the</span>
+                  <a href="https://developers.google.com/safe-browsing/v4/advisory" target="_blank" rel="noopener noreferrer" data-i18n="phishing.google_advisory_link">Google Safe Browsing Advisory</a>.
+                  <span data-i18n="phishing.attribution_phishing_intro">Learn more about phishing at</span> <a href="https://www.antiphishing.org/" target="_blank" rel="noopener noreferrer" data-i18n="phishing.antiphishing_link">Anti-Phishing Working Group</a>,
+                  <span data-i18n="phishing.attribution_malware_intro">malware at</span> <a href="https://developers.google.com/search/docs/advanced/security/malware" target="_blank" rel="noopener noreferrer" data-i18n="phishing.google_search_central_link">Google Search Central</a>,
+                  <span data-i18n="phishing.attribution_unwanted_intro">and unwanted software at</span> <a href="https://www.google.com/about/company/unwanted-software-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="phishing.unwanted_policy_link">Google's Unwanted Software Policy</a>.
+                </p>
+                <p class="result-disclaimer" id="phishing-disclaimer"></p>
+                <a class="learning-recommendation" id="phishing-learning-recommendation" href="#learning-modules" data-learning-category="phishing" data-i18n="phishing.learning_link" hidden>Learn practical safety steps for this topic.</a>
+              </section>
+            </form>
+          </section>
+
+          <section class="tool-panel tool-panel--professional tool-panel--qr" id="qr-tool" aria-labelledby="qr-title" lang="en">
+            <div class="tool-heading">
+              <div class="tool-icon icon-cyan" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="15" y="3" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="15" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><path d="M15 15h3v3h-3zm3 3h3v3h-3zm-3 3h3m3-6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <span class="demo-tag"><span class="demo-dot"></span> <span data-i18n="qr.badge">QR DECODING · SHARED PHISHING URL ANALYSIS</span></span>
+                <h3 id="qr-title" data-i18n="qr.title">QR Code Scanner</h3>
+                <p data-i18n="qr.description">Scan a QR image or use your camera. Web links are checked with the shared phishing URL analyzer; no destination or action is opened automatically.</p>
+              </div>
+            </div>
+            <form class="tool-form" id="qr-form" action="/api/detect/qr" method="post" enctype="multipart/form-data" novalidate>
+              <div class="qr-scan-options">
+                <div class="form-field qr-upload-option">
+                  <p class="qr-camera-heading" data-i18n="qr.upload_heading">Upload QR image</p>
+                  <label class="qr-dropzone" id="qr-dropzone">
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M10 22.5H8.75A5.75 5.75 0 0 1 8 11.05a8.25 8.25 0 0 1 15.92 1.7A4.9 4.9 0 0 1 23.1 22.5H22M16 26V15m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="qr-drop-title" data-i18n="qr.drop_title">Drop a QR image here</span>
+                    <span class="qr-drop-subtitle" data-i18n="qr.drop_subtitle">or click to choose a file</span>
+                    <span class="qr-browse-button" data-i18n="qr.choose_image">Choose image</span>
+                    <span class="qr-drop-types" data-i18n="qr.file_types">PNG, JPG, JPEG, or WebP · 5 MB max</span>
+                    <input id="qr-image" class="qr-file-input" name="qr-image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" aria-label="Choose image" data-i18n-aria-label="qr.choose_image">
+                  </label>
+                  <p class="qr-file-status" id="qr-file-status" role="status" aria-live="polite" hidden></p>
+                  <div class="qr-image-preview" id="qr-image-preview" hidden>
+                    <img id="qr-image-preview-image" alt="Preview of the selected QR image" data-i18n-alt="qr.preview_alt" hidden>
+                    <div class="qr-image-details">
+                      <strong id="qr-selected-file-name"></strong>
+                      <span id="qr-selected-file-size"></span>
+                    </div>
+                    <button class="qr-clear-image" id="qr-clear-image" type="button" data-i18n="qr.remove_image">Remove image</button>
+                  </div>
+                  <small data-i18n="qr.upload_privacy">The preview stays in this browser. The image is sent to CyberAware only when you scan it and is not saved or sent to external services.</small>
+                </div>
+                <div class="qr-camera-option">
+                  <p class="qr-camera-heading" data-i18n="qr.camera_heading">Scan using camera</p>
+                  <video id="qr-camera-preview" class="qr-camera-preview" autoplay muted playsinline hidden></video>
+                  <div class="qr-camera-actions">
+                    <button class="button button-secondary" id="qr-camera-start" type="button" data-i18n="qr.camera_start">Start camera scanner</button>
+                    <button class="button button-secondary" id="qr-camera-stop" type="button" data-i18n="qr.camera_stop" hidden>Stop camera</button>
+                  </div>
+                  <p class="qr-camera-status" id="qr-camera-status" role="status" aria-live="polite"></p>
+                  <small data-i18n="qr.camera_help">Camera access requires browser permission and a supported device. Use HTTPS or localhost.</small>
+                </div>
+              </div>
+              <p class="form-error" id="qr-error" role="alert" hidden></p>
+              <div class="tool-form-actions">
+                <span class="input-hint" data-i18n="qr.safety_note">Decoded destinations are analyzed as text and are never opened automatically.</span>
+                <button class="button button-primary tool-submit" type="submit">
+                  <span class="button-label" data-i18n="qr.submit">Scan QR Code</span>
+                  <span class="loading-spinner" aria-hidden="true" hidden></span>
+                </button>
+              </div>
+              <section class="result-card" id="qr-result" aria-live="polite" hidden>
+                <div class="result-topline">
+                  <span class="result-kicker" id="qr-result-kicker"></span>
+                  <span class="risk-pill risk-neutral" id="qr-risk-level"></span>
+                </div>
+                <h4 id="qr-result-title"></h4>
+                <p id="qr-result-summary"></p>
+                <div class="qr-decoded-content">
+                  <strong id="qr-decoded-label"></strong>
+                  <code id="qr-decoded-text"></code>
+                </div>
+                <h5 class="result-subheading" data-i18n="qr.indicators_heading">Why this result</h5>
+                <ul class="result-list" id="qr-indicators"></ul>
+                <h5 class="result-subheading" data-i18n="qr.recommendations_heading">Safety recommendations</h5>
+                <ul class="result-list" id="qr-safety-recommendations"></ul>
+                <p class="result-disclaimer" id="qr-disclaimer"></p>
+                <a class="learning-recommendation" id="qr-learning-recommendation" href="#learning-modules" data-learning-category="phishing" data-i18n="qr.learning_link" hidden>Learn practical steps for checking suspicious links.</a>
+              </section>
+            </form>
+          </section>
+
+          <section class="tool-panel tool-panel--professional tool-panel--digital-arrest" id="arrest-tool" aria-labelledby="arrest-title">
+            <div class="tool-heading">
+              <div class="tool-icon icon-violet" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 21 7v5c0 5-3.5 8-9 10-5.5-2-9-5-9-10V7l9-4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <span class="demo-tag"><span class="demo-dot"></span> <span data-i18n="digital_arrest.badge">NLP MODEL · SYNTHETIC BASELINE</span></span>
+                <h3 id="arrest-title" data-i18n="digital_arrest.title">Digital Arrest Scam Detector</h3>
+                <p data-i18n="digital_arrest.description">Screen SMS, chat messages, or call transcripts for coercion and scam-like language patterns. This result is not proof that a crime occurred.</p>
+              </div>
+            </div>
+            <form class="tool-form" id="arrest-form" action="/api/detect/digital-arrest" method="post" novalidate>
+              <div class="form-field">
+                <label for="arrest-message" data-i18n="digital_arrest.message_label">Message or call transcript</label>
+                <textarea id="arrest-message" name="message" rows="6" minlength="10" maxlength="5000" required placeholder="Paste a suspicious message or transcript. Avoid including personal details." data-i18n-placeholder="digital_arrest.placeholder"></textarea>
+                <div class="field-meta"><small data-i18n="digital_arrest.field_hint">Enter at least 10 characters. Maximum 5,000.</small><small><span id="arrest-count">0</span>/5000</small></div>
+              </div>
+              <p class="form-error" id="arrest-error" role="alert" hidden></p>
+              <div class="tool-form-actions">
+                <span class="input-hint" data-i18n="digital_arrest.input_hint">Text is sent to the local Flask model for screening and is not saved by this route.</span>
+                <button class="button button-primary tool-submit" type="submit">
+                  <span class="button-label" data-i18n="digital_arrest.submit">Analyse message</span>
+                  <span class="loading-spinner" aria-hidden="true" hidden></span>
+                </button>
+              </div>
+              <section class="result-card" id="arrest-result" aria-live="polite" hidden>
+                <div class="result-topline"><span class="result-kicker" id="arrest-result-kicker"></span><span class="risk-pill risk-neutral" id="arrest-risk-level"></span></div>
+                <h4 id="arrest-result-title"></h4>
+                <p id="arrest-result-summary"></p>
+                <p><strong data-i18n="digital_arrest.model_pattern">Model pattern:</strong> <span id="arrest-prediction"></span></p>
+                <p id="arrest-score"></p>
+                <h5 data-i18n="digital_arrest.indicators_heading">Rule-based indicators</h5>
+                <ul class="result-list" id="arrest-patterns"></ul>
+                <h5 data-i18n="digital_arrest.safety_heading">Safety recommendations</h5>
+                <ul class="result-list" id="arrest-guidance"></ul>
+                <p class="result-disclaimer" id="arrest-limitations"></p>
+                <a class="learning-recommendation" id="arrest-learning-recommendation" href="#learning-modules" data-learning-category="digital-arrest" hidden data-i18n="digital_arrest.learning_link">Explore the digital arrest scam awareness lesson</a>
+              </section>
+            </form>
+          </section>
+
+          <section class="tool-panel tool-panel--professional tool-panel--android-apk" id="app-tool" aria-labelledby="app-title">
+            <div class="tool-heading">
+              <div class="tool-icon icon-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="2.5" width="12" height="19" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M10 5h4m-3 13h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <span class="demo-tag"><span class="demo-dot"></span> <span data-i18n="apk.badge">PERMISSION RISK ENGINE · RULE-BASED</span></span>
+                <h3 id="app-title" data-i18n="apk.title">Android APK Analyzer</h3>
+                <p data-i18n="apk.description">Review Android package metadata, declared permissions, and explainable static indicators. A risk assessment is not a malware verdict.</p>
+              </div>
+            </div>
+            <form class="tool-form" id="app-form" action="/api/detect/malicious-application" method="post" novalidate>
+              <div class="form-field">
+                <label for="app-name"><span data-i18n="apk.application_name_label">Application name</span> <span class="optional-label" data-i18n="apk.required_permission_only">Required for permission-only review</span></label>
+                <input id="app-name" name="app-name" type="text" minlength="2" maxlength="80" placeholder="For example, Sample Notes" data-i18n-placeholder="apk.application_name_placeholder">
+              </div>
+              <div class="form-field">
+                <label for="app-apk"><span data-i18n="apk.apk_label">Android APK</span> <span class="optional-label" data-i18n="apk.optional">Optional</span></label>
+                <input id="app-apk" name="apk" type="file" accept=".apk,application/vnd.android.package-archive">
+                <small data-i18n="apk.file_privacy">Maximum 5 MiB. The file is inspected by this server only; it is never installed, executed or sent to an external service.</small>
+              </div>
+              <p class="input-hint" data-i18n="apk.mode_instructions">Choose an APK for static manifest analysis, or leave it empty to use the permission checklist. When an APK is selected, the checklist is ignored.</p>
+              <fieldset class="permission-fieldset">
+                <legend><span data-i18n="apk.permissions_legend">Declared permissions or capabilities</span> <span class="optional-label" data-i18n="apk.leave_blank">Leave blank if none</span></legend>
+                <div class="permission-grid">
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.READ_CONTACTS"><span data-i18n="apk.permission_read_contacts">Read contacts</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.ACCESS_FINE_LOCATION"><span data-i18n="apk.permission_precise_location">Precise location</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.ACCESS_COARSE_LOCATION"><span data-i18n="apk.permission_approximate_location">Approximate location</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.ACCESS_BACKGROUND_LOCATION"><span data-i18n="apk.permission_background_location">Background location</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.CAMERA"><span data-i18n="apk.permission_camera">Camera</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.RECORD_AUDIO"><span data-i18n="apk.permission_microphone">Microphone</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.READ_SMS"><span data-i18n="apk.permission_read_sms">Read SMS</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.RECEIVE_SMS"><span data-i18n="apk.permission_receive_sms">Receive SMS</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.SEND_SMS"><span data-i18n="apk.permission_send_sms">Send SMS</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.READ_CALL_LOG"><span data-i18n="apk.permission_call_log">Read call log</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.READ_PHONE_STATE"><span data-i18n="apk.permission_phone_state">Read phone state</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.READ_MEDIA_IMAGES"><span data-i18n="apk.permission_photos">Read photos</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.READ_MEDIA_VIDEO"><span data-i18n="apk.permission_videos">Read videos</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.SYSTEM_ALERT_WINDOW"><span data-i18n="apk.permission_overlay">Display over other apps</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.BIND_ACCESSIBILITY_SERVICE"><span data-i18n="apk.permission_accessibility">Accessibility service</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><span data-i18n="apk.permission_notification_listener">Notification listener</span></label>
+                  <label class="permission-option"><input type="checkbox" name="permission" value="android.permission.REQUEST_INSTALL_PACKAGES"><span data-i18n="apk.permission_install_packages">Install packages</span></label>
+                </div>
+              </fieldset>
+              <small class="input-hint" data-i18n="apk.permission_note">Some entries are special capabilities, not user-granted runtime permissions. Permission-only results are a review aid, not a malware verdict.</small>
+              <p class="form-error" id="app-error" role="alert" hidden></p>
+              <div class="tool-form-actions">
+                <span class="input-hint" data-i18n="apk.execution_note">No APK code is executed during analysis.</span>
+                <button class="button button-primary tool-submit" type="submit">
+                  <span class="button-label" data-i18n="apk.submit">Analyse app</span>
+                  <span class="loading-spinner" aria-hidden="true" hidden></span>
+                </button>
+              </div>
+              <section class="result-card" id="app-result" aria-live="polite" hidden>
+                <div class="result-topline"><span class="result-kicker" id="app-result-kicker"></span><span class="risk-pill risk-neutral" id="app-risk-level"></span></div>
+                <h4 id="app-result-title"></h4>
+                <p id="app-result-summary"></p>
+                <p id="app-score"></p>
+                <h5 data-i18n="apk.permission_review_heading">Permission review</h5>
+                <ul class="result-list" id="app-permissions"></ul>
+                <h5 data-i18n="apk.combinations_heading">Potentially risky combinations</h5>
+                <p id="app-combination-summary"></p>
+                <ul class="result-list" id="app-combinations"></ul>
+                <h5 id="app-apk-metadata-heading" hidden data-i18n="apk.metadata_heading">APK metadata</h5>
+                <ul class="result-list" id="app-apk-metadata" hidden></ul>
+                <h5 id="app-static-findings-heading" hidden data-i18n="apk.static_findings_heading">Static indicators</h5>
+                <ul class="result-list" id="app-static-findings" hidden></ul>
+                <h5 data-i18n="apk.recommendations_heading">Recommendations</h5>
+                <p class="result-disclaimer" id="app-guidance"></p>
+                <h5 data-i18n="apk.limitations_heading">Analysis limitations</h5>
+                <p class="result-disclaimer" id="app-limitations"></p>
+                <a class="learning-recommendation" id="app-learning-recommendation" href="#learning-modules" data-learning-category="malicious-application" hidden>Explore the application safety lesson</a>
+              </section>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-awareness" id="learning-content" aria-labelledby="learning-content-title">
+      <div class="container learning-hub" id="learning-modules">
+        <div class="learning-heading">
+          <div>
+            <p class="eyebrow" data-i18n="navigation.learning_eyebrow">LEARN · PRACTICE · PROGRESS</p>
+            <h2 id="learning-content-title"><span data-i18n="navigation.learning_heading_prefix">Build your everyday </span><span data-i18n="navigation.learning_heading_suffix">cyber safety skills.</span></h2>
+            <p data-i18n="navigation.learning_description">Explore practical guides, then check what you learned with a short quiz.</p>
+            {% if not current_user %}
+              <div class="learning-language-control">
+                <label for="learning-language" data-i18n="navigation.language">Learning language</label>
+                <select id="learning-language" name="learning-language" data-persist-language="false">
+                  <option value="en">English</option>
+                  <option value="hi">हिन्दी</option>
+                  <option value="kn">ಕನ್ನಡ</option>
+                  <option value="ta">தமிழ்</option>
+                  <option value="te">తెలుగు</option>
+                </select>
+              </div>
+            {% endif %}
+          </div>
+          <p class="learning-progress-summary" id="learning-progress-summary" aria-live="polite" data-i18n="navigation.learning_loading">Loading your learning modules…</p>
+        </div>
+        <p class="learning-error" id="learning-error" role="alert" hidden></p>
+        <div class="learning-module-grid" id="learning-module-grid" aria-live="polite"></div>
+        <p class="learning-privacy-note" data-i18n="navigation.learning_privacy_note">Lesson progress uses an anonymous ID stored in this browser. Language selection is temporary for guests and saved with your account when signed in. CyberAware stores quiz scores only—not submitted answers.</p>
+      </div>
+    </section>
+
+    <section class="section section-about" id="about">
+      <div class="container">
+        <div class="about-heading">
+          <p class="eyebrow" data-i18n="navigation.about_eyebrow">BUILT FOR EVERYDAY DIGITAL LIFE</p>
+          <h2><span data-i18n="navigation.about_heading_prefix">Confidence is a </span><span data-i18n="navigation.about_heading_suffix">security feature.</span></h2>
+          <p data-i18n="navigation.about_description">CyberAware brings practical learning and approachable tools together to help people feel more prepared online.</p>
+        </div>
+        <div class="value-grid">
+          <article class="value-card">
+            <span class="value-icon" aria-hidden="true">◎</span>
+            <h3 data-i18n="navigation.about_clear_heading">Clear, not complicated</h3>
+            <p data-i18n="navigation.about_clear_description">Understand common warning signs with plain-language guidance and a calm, approachable experience.</p>
+          </article>
+          <article class="value-card">
+            <span class="value-icon value-icon-blue" aria-hidden="true">⌁</span>
+            <h3 data-i18n="navigation.about_habits_heading">Awareness in action</h3>
+            <p data-i18n="navigation.about_habits_description">Turn practical tips into repeatable habits that help you make more informed decisions online.</p>
+          </article>
+          <article class="value-card">
+            <span class="value-icon value-icon-purple" aria-hidden="true">◇</span>
+            <h3 data-i18n="navigation.about_start_heading">One helpful starting point</h3>
+            <p data-i18n="navigation.about_start_description">Explore suspicious links, emails, and messages from a single, easy-to-navigate dashboard.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="#home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 26 7v7.6c0 6.4-4.1 11.6-10 14-5.9-2.4-10-7.6-10-14V7l10-3.5Z" stroke="currentColor" stroke-width="2"/><path d="m11.5 15.8 3 3 6-6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Cyber<span class="brand-accent">Aware</span></span>
+        </a>
+        <p data-i18n="navigation.footer_tagline">Stay informed. Stay thoughtful. Stay safer online.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#detection" data-i18n="navigation.footer_threat_checks">Threat checks</a>
+        <a href="#awareness" data-i18n="navigation.awareness">Awareness</a>
+        <a href="/government-help" data-i18n="navigation.footer_government_help">Government help</a>
+        <a href="#about" data-i18n="navigation.footer_about">About</a>
+        <a href="#home"><span data-i18n="navigation.footer_back_to_top">Back to top</span> ↑</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="current-year"></span> CyberAware. <span data-i18n="navigation.footer_legal_copy">Built to make digital safety more approachable.</span></span>
+      <span class="footer-note" data-i18n="navigation.footer_note">Learning and awareness, not a substitute for professional security advice.</span>
+    </div>
+  </footer>
+
+    </div>
+  </div>
+  <script src="/static/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+{% set selected_language = current_user.preferred_language | default('en') if current_user else 'en' %}
+<html lang="{{ selected_language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="Official Indian government cybercrime reporting, financial fraud helpline, Chakshu and CERT-In resources." data-i18n-content="government_help.page_description">
+  <title data-i18n="government_help.page_title">Government Cybersecurity Help — CyberAware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="government_help.skip_to_content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="CyberAware home" data-i18n-aria-label="government_help.home_link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3.5 26 7v7.6c0 6.4-4.1 11.6-10 14-5.9-2.4-10-7.6-10-14V7l10-3.5Z" stroke="currentColor" stroke-width="2"/>
+            <path d="m11.5 15.8 3 3 6-6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Cyber<span class="brand-accent">Aware</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu" data-i18n-aria-label="government_help.open_navigation_menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav government-help-nav" id="primary-navigation" aria-label="Main navigation" data-i18n-aria-label="government_help.main_navigation">
+        <a href="/" data-i18n="government_help.home_link">CyberAware home</a>
+        <a href="/government-help" aria-current="page" data-i18n="government_help.help_link">Government help</a>
+        {% if current_user %}
+          <span class="nav-user" data-i18n="government_help.welcome_user" data-i18n-param-name="{{ current_user.name }}">Hi, {{ current_user.name }}</span>
+        {% else %}
+          <a class="nav-cta" href="/login"><span data-i18n="government_help.login">Log in</span> <span aria-hidden="true">↗</span></a>
+        {% endif %}
+        <div class="learning-language-control">
+          <label for="learning-language" data-i18n="government_help.language">Language</label>
+          <select id="learning-language" name="learning-language" data-persist-language="{{ 'true' if current_user else 'false' }}">
+            <option value="en" {% if selected_language == 'en' %}selected{% endif %}>English</option>
+            <option value="hi" {% if selected_language == 'hi' %}selected{% endif %}>हिन्दी</option>
+            <option value="kn" {% if selected_language == 'kn' %}selected{% endif %}>ಕನ್ನಡ</option>
+            <option value="ta" {% if selected_language == 'ta' %}selected{% endif %}>தமிழ்</option>
+            <option value="te" {% if selected_language == 'te' %}selected{% endif %}>తెలుగు</option>
+          </select>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="government-help-hero">
+      <div class="container">
+        <p class="eyebrow" data-i18n="government_help.hero_eyebrow">OFFICIAL INDIAN GOVERNMENT RESOURCES</p>
+        <h1><span data-i18n="government_help.hero_title_primary">Government Cybersecurity</span><span data-i18n="government_help.hero_title_secondary">&nbsp;Help &amp; Reporting Centre</span></h1>
+        <p data-i18n="government_help.hero_description">Find official channels for cybercrime reporting, financial cyber fraud, suspicious calls and messages, and cybersecurity alerts.</p>
+      </div>
+    </section>
+
+    <div class="container government-help-content">
+      <p class="learning-error" id="government-help-status" role="status" aria-live="polite" data-i18n="government_help.loading">Loading translations…</p>
+      <section class="government-emergency" aria-labelledby="government-emergency-title">
+        <div class="government-emergency-icon" aria-hidden="true">!</div>
+        <div class="government-emergency-copy">
+          <p class="government-card-kicker" data-i18n="government_help.urgent_kicker">URGENT · FINANCIAL CYBER FRAUD</p>
+          <h2 id="government-emergency-title" data-i18n="government_help.urgent_heading">Act promptly if money has been lost</h2>
+          <p data-i18n="government_help.urgent_description">Contact the National Cyber Crime Helpline at 1930 promptly, then submit a report through the official National Cyber Crime Reporting Portal. Chakshu is for suspected communications, not reporting a completed financial fraud.</p>
+        </div>
+        <div class="government-emergency-actions">
+          <a class="button button-primary" href="tel:1930" aria-label="Call the National Cyber Crime Helpline at 1930" data-i18n-aria-label="government_help.call_helpline_aria" data-i18n-param-number="1930"><span data-i18n="government_help.call_helpline">Call</span> 1930</a>
+          <a class="button button-secondary" href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="government_help.report_online">Report online</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section class="government-help-section" aria-labelledby="financial-fraud-title">
+        <div class="government-help-section-heading">
+          <p class="eyebrow" data-i18n="government_help.financial_eyebrow">FINANCIAL FRAUD</p>
+          <h2 id="financial-fraud-title" data-i18n="government_help.financial_heading">Report financial cyber fraud</h2>
+          <p data-i18n="government_help.financial_description">Use the helpline promptly and submit your complaint through the national portal.</p>
+        </div>
+        <div class="government-resource-grid">
+          <article class="government-resource-card government-resource-emphasis">
+            <p class="government-card-kicker" data-i18n="government_help.phone_kicker">PHONE · FINANCIAL CYBER FRAUD</p>
+            <h3 data-i18n="government_help.helpline_name">National Cyber Crime Helpline</h3>
+            <p data-i18n="government_help.helpline_description">Call 1930 to report financial cyber fraud. If a transaction has occurred, contact the helpline promptly and also submit a report through the official portal.</p>
+            <a class="government-phone-link" href="tel:1930" aria-label="Call 1930" data-i18n-aria-label="government_help.call_number_aria" data-i18n-param-number="1930">1930 <span data-i18n="government_help.tap_to_call">Tap to call</span></a>
+          </article>
+          <article class="government-resource-card">
+            <p class="government-card-kicker" data-i18n="government_help.portal_kicker">OFFICIAL REPORTING PORTAL</p>
+            <h3 data-i18n="government_help.portal_name">National Cyber Crime Reporting Portal</h3>
+            <p data-i18n="government_help.portal_description">Submit an online cybercrime complaint, including reports about financial cyber fraud and other cybercrime.</p>
+            <a class="government-resource-link" href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="government_help.open_portal">Open</span> cybercrime.gov.in <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="government-help-section" aria-labelledby="cybercrime-reporting-title">
+        <div class="government-help-section-heading">
+          <p class="eyebrow" data-i18n="government_help.cybercrime_eyebrow">CYBERCRIME REPORTING</p>
+          <h2 id="cybercrime-reporting-title" data-i18n="government_help.cybercrime_heading">Find national cybercrime resources</h2>
+          <p data-i18n="government_help.cybercrime_description">Use the reporting portal for complaints and I4C for information about India’s cybercrime coordination work.</p>
+        </div>
+        <div class="government-resource-grid">
+          <article class="government-resource-card">
+            <p class="government-card-kicker" data-i18n="government_help.mha_kicker">MINISTRY OF HOME AFFAIRS</p>
+            <h3 data-i18n="government_help.i4c_name">Indian Cyber Crime Coordination Centre (I4C)</h3>
+            <p data-i18n="government_help.i4c_description">I4C provides a coordination framework for law-enforcement agencies dealing with cybercrime and shares official cybercrime resources.</p>
+            <a class="government-resource-link" href="https://i4c.mha.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="government_help.visit">Visit</span> i4c.mha.gov.in <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="government-resource-card">
+            <p class="government-card-kicker" data-i18n="government_help.online_complaints">ONLINE COMPLAINTS</p>
+            <h3 data-i18n="government_help.complaint_heading">Report phishing, scams or malicious applications</h3>
+            <p data-i18n="government_help.complaint_description">For suspected cybercrime, use the National Cyber Crime Reporting Portal. CyberAware does not submit complaints to government agencies.</p>
+            <a class="government-resource-link" href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="government_help.reporting_portal">Go to the reporting portal</span> <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="government-help-section" aria-labelledby="suspicious-communications-title">
+        <div class="government-help-section-heading">
+          <p class="eyebrow" data-i18n="government_help.suspicious_eyebrow">SUSPICIOUS CALLS &amp; SMS</p>
+          <h2 id="suspicious-communications-title" data-i18n="government_help.suspicious_heading">Report suspected fraudulent communications</h2>
+          <p data-i18n="government_help.suspicious_description">Sanchar Saathi and its Chakshu facility are Department of Telecommunications services for citizen reporting.</p>
+        </div>
+        <div class="government-resource-grid">
+          <article class="government-resource-card">
+            <p class="government-card-kicker" data-i18n="government_help.telecom_kicker">DEPARTMENT OF TELECOMMUNICATIONS</p>
+            <h3 data-i18n="government_help.sanchar_saathi_name">Sanchar Saathi</h3>
+            <p data-i18n="government_help.sanchar_saathi_description">A citizen-facing Department of Telecommunications initiative with mobile-subscriber safety services, including access to Chakshu.</p>
+            <a class="government-resource-link" href="https://sancharsaathi.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="government_help.visit">Visit</span> sancharsaathi.gov.in <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="government-resource-card">
+            <p class="government-card-kicker" data-i18n="government_help.chakshu_kicker">CHAKSHU · SUSPECTED COMMUNICATIONS</p>
+            <h3 data-i18n="government_help.chakshu_heading">Report suspected fraud calls, SMS or WhatsApp messages</h3>
+            <p data-i18n="government_help.chakshu_description">Chakshu accepts reports of suspected fraudulent communications, including impersonation and suspicious KYC or payment messages. If money has already been lost, report through 1930 and cybercrime.gov.in instead.</p>
+            <a class="government-resource-link" href="https://sancharsaathi.gov.in/sfc/" target="_blank" rel="noopener noreferrer"><span data-i18n="government_help.open_chakshu">Open the Chakshu facility</span> <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="government-help-section" aria-labelledby="cybersecurity-alerts-title">
+        <div class="government-help-section-heading">
+          <p class="eyebrow" data-i18n="government_help.alerts_eyebrow">CYBERSECURITY ALERTS</p>
+          <h2 id="cybersecurity-alerts-title" data-i18n="government_help.alerts_heading">Check official cybersecurity advisories</h2>
+          <p data-i18n="government_help.alerts_description">Consult CERT-In for official security alerts, advisories and information about incident response.</p>
+        </div>
+        <div class="government-resource-grid government-resource-grid-single">
+          <article class="government-resource-card">
+            <p class="government-card-kicker" data-i18n="government_help.cert_in_kicker">INDIAN COMPUTER EMERGENCY RESPONSE TEAM</p>
+            <h3 data-i18n="government_help.cert_in_name">CERT-In</h3>
+            <p data-i18n="government_help.cert_in_description">CERT-In is India’s national nodal agency for responding to computer security incidents. Its official website publishes security advisories and vulnerability notes.</p>
+            <a class="government-resource-link" href="https://www.cert-in.org.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="government_help.visit_cert_in">Visit</span> cert-in.org.in <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </section>
+
+      <aside class="government-help-disclaimer" aria-label="CyberAware disclaimer" data-i18n-aria-label="government_help.disclaimer_aria">
+        <strong data-i18n="government_help.disclaimer_heading">Independent platform notice</strong>
+        <p data-i18n="government_help.disclaimer_text">CyberAware is an independent cybersecurity awareness and detection platform. It is not a government website, authority, police service or official reporting channel. Opening a link here takes you to the linked government website; it does not file a report on your behalf.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="CyberAware home" data-i18n-aria-label="government_help.home_link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 26 7v7.6c0 6.4-4.1 11.6-10 14-5.9-2.4-10-7.6-10-14V7l10-3.5Z" stroke="currentColor" stroke-width="2"/><path d="m11.5 15.8 3 3 6-6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Cyber<span class="brand-accent">Aware</span></span>
+        </a>
+        <p data-i18n="government_help.independent_footer">Independent awareness and detection. Not a government authority.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/" data-i18n="government_help.footer_home">CyberAware home</a>
+        <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="government_help.official_portal_footer">Official reporting portal</span> ↗</a>
+        <a href="tel:1930"><span data-i18n="government_help.call_1930_footer">Call</span> 1930</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="current-year"></span> CyberAware.</span>
+      <span class="footer-note" data-i18n="government_help.footer_note">Use official government channels for reports and emergency assistance.</span>
+    </div>
+  </footer>
+
+  <script src="/static/js/main.js" defer></script>
+</body>
+</html>

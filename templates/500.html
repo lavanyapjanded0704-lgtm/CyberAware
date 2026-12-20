@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Server error · CyberAware</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <main class="container" style="padding-block: 5rem">
+      <p class="eyebrow">CYBERAWARE</p>
+      <h1>We couldn't complete that request.</h1>
+      <p>Please try again shortly. No submitted message or URL is shown here.</p>
+      <a class="button button-primary" href="{{ url_for('index') }}">Return to CyberAware</a>
+    </main>
+  </body>
+</html>
