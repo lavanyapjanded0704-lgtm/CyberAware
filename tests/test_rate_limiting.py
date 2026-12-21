@@ -81,6 +81,40 @@ class RateLimitingTests(unittest.TestCase):
                 self.assertEqual(client.post(path, data={}).status_code, 429)
                 self.assertEqual(client.get(path).status_code, 200)
 
+    def test_test_apps_do_not_share_rate_limit_state(self) -> None:
+        remote_address = "192.0.2.5"
+        first_client = self.app.test_client()
+
+        self.assertEqual(
+            first_client.post(
+                "/login",
+                data={},
+                environ_overrides={"REMOTE_ADDR": remote_address},
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            first_client.post(
+                "/login",
+                data={},
+                environ_overrides={"REMOTE_ADDR": remote_address},
+            ).status_code,
+            429,
+        )
+
+        second_database = Path(self.temporary_directory.name) / "second.sqlite3"
+        second_app = create_app(self._test_config(second_database))
+        second_client = second_app.test_client()
+        self.assertEqual(second_app.config["RATELIMIT_STORAGE_URI"], "memory://")
+        self.assertEqual(
+            second_client.post(
+                "/login",
+                data={},
+                environ_overrides={"REMOTE_ADDR": remote_address},
+            ).status_code,
+            200,
+        )
+
     def test_expensive_detection_endpoints_are_rate_limited(self) -> None:
         requests = (
             ("/api/detect/phishing", {"json": {}}),

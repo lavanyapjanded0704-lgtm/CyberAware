@@ -175,6 +175,12 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
             app.config["DATABASE_URL"] = None
         if (
             test_config.get("TESTING")
+            and app.config["APP_ENV"] != "production"
+            and "RATELIMIT_STORAGE_URI" not in test_config
+        ):
+            app.config["RATELIMIT_STORAGE_URI"] = "memory://"
+        if (
+            test_config.get("TESTING")
             and "DATABASE" not in test_config
             and not app.config["DATABASE_URL"]
             and app.config["AUTO_INIT_DATABASE"]
