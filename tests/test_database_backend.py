@@ -6,12 +6,61 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from app import create_app
-from backend.database import get_db, init_db
+from backend.database import _postgres_engine, get_db, init_db
 from backend.errors import DatabaseUnavailableError
 
 
 class DatabaseBackendConfigurationTests(unittest.TestCase):
+    def test_postgresql_engine_setup_logs_only_exception_class_and_category(
+        self,
+    ) -> None:
+        secret_details = (
+            "postgresql://synthetic-user:synthetic-password@"
+            "synthetic-host.example/synthetic-db?connect_timeout=5 "
+            "sslkey=synthetic-key"
+        )
+
+        class SyntheticEngineSetupError(SQLAlchemyError):
+            pass
+
+        engine_error = SyntheticEngineSetupError(secret_details)
+        app = create_app(
+            {
+                "TESTING": True,
+                "DATABASE_URL": (
+                    "postgresql://synthetic-user:synthetic-password@"
+                    "synthetic-host.example/synthetic-db"
+                ),
+            }
+        )
+        with patch(
+            "backend.database.create_engine",
+            side_effect=engine_error,
+        ):
+            with app.app_context():
+                with self.assertLogs("app", level="ERROR") as logged:
+                    with self.assertRaisesRegex(
+                        DatabaseUnavailableError,
+                        "configured PostgreSQL database is unavailable",
+                    ):
+                        _postgres_engine()
+
+        log_output = " ".join(logged.output)
+        self.assertIn("exception_class=SyntheticEngineSetupError", log_output)
+        self.assertIn("error_category=sqlalchemy_engine_setup", log_output)
+        for sensitive_detail in (
+            "synthetic-user",
+            "synthetic-password",
+            "synthetic-host.example",
+            "synthetic-db",
+            "connect_timeout",
+            "synthetic-key",
+        ):
+            self.assertNotIn(sensitive_detail, log_output)
+
     def test_test_apps_ignore_environment_postgresql_url_and_use_clean_sqlite(
         self,
     ) -> None:

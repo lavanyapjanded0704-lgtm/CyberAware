@@ -247,7 +247,18 @@ def _postgres_engine() -> Engine:
             connect_args={"connect_timeout": 5},
         )
     except (ImportError, ValueError) + _SQLALCHEMY_ERRORS as error:
-        current_app.logger.error("Configured PostgreSQL engine could not be created.")
+        if isinstance(error, ImportError):
+            error_category = "dependency_import"
+        elif isinstance(error, ValueError):
+            error_category = "invalid_configuration"
+        else:
+            error_category = "sqlalchemy_engine_setup"
+        current_app.logger.error(
+            "Configured PostgreSQL engine could not be created "
+            "(exception_class=%s, error_category=%s).",
+            type(error).__name__,
+            error_category,
+        )
         raise DatabaseUnavailableError(
             "The configured PostgreSQL database is unavailable."
         ) from error
