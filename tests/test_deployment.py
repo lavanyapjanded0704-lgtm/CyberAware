@@ -7,10 +7,55 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from app import create_app
+from app import _rate_limit_storage_uri, create_app
 
 
 class DeploymentConfigurationTests(unittest.TestCase):
+    def test_rate_limit_storage_diagnostic_logs_only_redacted_metadata(self) -> None:
+        storage_uri = (
+            "rediss://diagnostic-user:diagnostic-password@"
+            "diagnostic-host.example:6379/0?token=diagnostic-token"
+        )
+        with patch.dict(
+            os.environ,
+            {"CYBERAWARE_RATE_LIMIT_STORAGE_URL": storage_uri},
+        ):
+            with self.assertLogs("app", level="WARNING") as diagnostics:
+                self.assertEqual(
+                    _rate_limit_storage_uri("production"),
+                    storage_uri,
+                )
+
+        diagnostic = " ".join(diagnostics.output)
+        self.assertIn("present=True", diagnostic)
+        self.assertIn("scheme=rediss", diagnostic)
+        self.assertIn("hostname_present=True", diagnostic)
+        self.assertIn("surrounding_quotes=False", diagnostic)
+        self.assertIn("surrounding_whitespace=False", diagnostic)
+        for sensitive_part in (
+            "diagnostic-user",
+            "diagnostic-password",
+            "diagnostic-host.example",
+            "diagnostic-token",
+        ):
+            self.assertNotIn(sensitive_part, diagnostic)
+
+    def test_rate_limit_storage_diagnostic_detects_quotes_and_whitespace(self) -> None:
+        storage_uri = '  "rediss://diagnostic-host.example:6379/0"  '
+        with patch.dict(
+            os.environ,
+            {"CYBERAWARE_RATE_LIMIT_STORAGE_URL": storage_uri},
+        ):
+            with self.assertLogs("app", level="WARNING") as diagnostics:
+                with self.assertRaisesRegex(RuntimeError, "valid Redis URL"):
+                    _rate_limit_storage_uri("production")
+
+        diagnostic = " ".join(diagnostics.output)
+        self.assertIn("present=True", diagnostic)
+        self.assertIn("surrounding_quotes=True", diagnostic)
+        self.assertIn("surrounding_whitespace=True", diagnostic)
+        self.assertNotIn("diagnostic-host.example", diagnostic)
+
     def test_supported_app_environment_values_preserve_configuration(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             for value, expected, secure_cookie in (

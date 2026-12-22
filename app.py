@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 import secrets
 import tempfile
@@ -24,6 +25,8 @@ from backend.rate_limiting import limiter
 
 load_dotenv()
 
+logger = logging.getLogger(__name__)
+
 
 def _max_content_length() -> int:
     value = os.environ.get("CYBERAWARE_MAX_CONTENT_LENGTH", "").strip()
@@ -43,10 +46,39 @@ def _max_content_length() -> int:
 
 
 def _rate_limit_storage_uri(app_environment: str) -> str:
-    storage_uri = os.environ.get(
+    raw_storage_uri = os.environ.get(
         "CYBERAWARE_RATE_LIMIT_STORAGE_URL",
-        "",
-    ).strip()
+    )
+    storage_uri = (raw_storage_uri or "").strip()
+    surrounding_whitespace = bool(
+        raw_storage_uri and raw_storage_uri != raw_storage_uri.strip()
+    )
+    quote_candidate = (raw_storage_uri or "").strip()
+    surrounding_quotes = (
+        len(quote_candidate) >= 2
+        and quote_candidate[0] == quote_candidate[-1]
+        and quote_candidate[0] in {"'", '"'}
+    )
+
+    try:
+        parsed_uri = urlsplit(storage_uri) if storage_uri else None
+        parsed_scheme = parsed_uri.scheme if parsed_uri else "none"
+        hostname_present = bool(parsed_uri and parsed_uri.hostname)
+    except ValueError:
+        parsed_uri = None
+        parsed_scheme = "unparseable"
+        hostname_present = False
+
+    logger.warning(
+        "Rate-limit storage URL diagnostic: present=%s scheme=%s "
+        "hostname_present=%s surrounding_quotes=%s surrounding_whitespace=%s",
+        raw_storage_uri is not None,
+        parsed_scheme,
+        hostname_present,
+        surrounding_quotes,
+        surrounding_whitespace,
+    )
+
     if not storage_uri:
         if app_environment == "production":
             raise RuntimeError(
@@ -61,12 +93,10 @@ def _rate_limit_storage_uri(app_environment: str) -> str:
             )
         return storage_uri
 
-    try:
-        parsed_uri = urlsplit(storage_uri)
-    except ValueError as error:
+    if parsed_uri is None:
         raise RuntimeError(
             "CYBERAWARE_RATE_LIMIT_STORAGE_URL must be a valid Redis URL."
-        ) from error
+        )
     if parsed_uri.scheme not in {"redis", "rediss"} or not parsed_uri.hostname:
         raise RuntimeError(
             "CYBERAWARE_RATE_LIMIT_STORAGE_URL must be a valid Redis URL."
