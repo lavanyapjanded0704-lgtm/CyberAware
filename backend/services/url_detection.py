@@ -28,10 +28,30 @@ MODEL_PATH = model_artifact_path("url_phishing")
 @lru_cache(maxsize=1)
 def _load_model_bundle(model_path: str | None = None) -> dict[str, object]:
     artifact_path = Path(model_path) if model_path else MODEL_PATH
+
     if not artifact_path.is_file():
-        raise ModelUnavailableError(
-            "Phishing model is not trained. Run ml/train_phishing_model.py first."
-        )
+        encoded_path = artifact_path.with_name(artifact_path.name + ".b64")
+
+        if not encoded_path.is_file():
+            raise ModelUnavailableError(
+                "Phishing model is not available."
+            )
+
+        try:
+            encoded_text = b"".join(encoded_path.read_bytes().split())
+            model_bytes = base64.b64decode(encoded_text, validate=True)
+
+            decoded_directory = Path("/tmp/cyberaware-models")
+            decoded_directory.mkdir(parents=True, exist_ok=True)
+
+            artifact_path = decoded_directory / artifact_path.name
+            artifact_path.write_bytes(model_bytes)
+
+        except (OSError, ValueError, binascii.Error) as error:
+            raise ModelUnavailableError(
+                "The encoded phishing model could not be decoded."
+            ) from error
+
     try:
         bundle = joblib.load(artifact_path)
     except (
@@ -42,6 +62,7 @@ def _load_model_bundle(model_path: str | None = None) -> dict[str, object]:
         pickle.UnpicklingError,
         AttributeError,
         TypeError,
+        KeyError,
     ) as error:
         raise ModelUnavailableError(
             "The phishing model artifact could not be loaded."
@@ -49,36 +70,33 @@ def _load_model_bundle(model_path: str | None = None) -> dict[str, object]:
 
     if not isinstance(bundle, dict):
         raise ModelUnavailableError("The phishing model artifact is invalid.")
+
     if "pipeline" in bundle:
         model = bundle.get("pipeline")
-        if (
-            bundle.get("feature_names") != list(FEATURE_NAMES)
-            or not callable(getattr(model, "predict_proba", None))
-        ):
-            raise ModelUnavailableError(
-                "The phishing model artifact has an incompatible feature schema; retrain it."
-            )
     else:
         model = bundle.get("model")
-        if (
-            bundle.get("feature_names") != list(FEATURE_NAMES)
-            or not callable(getattr(model, "predict_proba", None))
-        ):
-            raise ModelUnavailableError(
-                "The phishing model artifact has an incompatible feature schema; retrain it."
-            )
+
+    if (
+        bundle.get("feature_names") != list(FEATURE_NAMES)
+        or not callable(getattr(model, "predict_proba", None))
+    ):
+        raise ModelUnavailableError(
+            "The phishing model artifact has an incompatible feature schema; retrain it."
+        )
+
     try:
         threshold = float(bundle["threshold"])
     except (KeyError, TypeError, ValueError) as error:
         raise ModelUnavailableError(
             "The phishing model artifact has an invalid decision threshold."
         ) from error
+
     if not np.isfinite(threshold) or not 0 <= threshold <= 1:
         raise ModelUnavailableError(
             "The phishing model artifact has an invalid decision threshold."
         )
-    return bundle
 
+    return bundle
 
 def detect_url(url_value: object, source: str) -> dict[str, object]:
     normalized_url = normalize_url(url_value)

@@ -123,3 +123,4 @@ ml/experiments/
 /ml/data/phreshphish/
 /ml/data/external/url_phish/
 /ml/data/external/legitphish/
+phishing_url_model.joblib.b64
