@@ -51,6 +51,7 @@ class DatabaseBackendConfigurationTests(unittest.TestCase):
         log_output = " ".join(logged.output)
         self.assertIn("exception_class=SyntheticEngineSetupError", log_output)
         self.assertIn("error_category=sqlalchemy_engine_setup", log_output)
+        self.assertIn("failure_stage=sqlalchemy_engine_creation", log_output)
         for sensitive_detail in (
             "synthetic-user",
             "synthetic-password",
@@ -60,6 +61,178 @@ class DatabaseBackendConfigurationTests(unittest.TestCase):
             "synthetic-key",
         ):
             self.assertNotIn(sensitive_detail, log_output)
+
+    def test_postgresql_url_parse_failure_logs_only_safe_diagnostics(self) -> None:
+        with self.assertLogs("app", level="ERROR") as logged:
+            with self.assertRaisesRegex(RuntimeError, "valid PostgreSQL URL"):
+                create_app(
+                    {
+                        "TESTING": True,
+                        "DATABASE_URL": (
+                            "postgresql://synthetic-user:synthetic-password@"
+                            "[synthetic-host.example/cyberaware"
+                        ),
+                    }
+                )
+
+        log_output = " ".join(logged.output)
+        self.assertIn("failure_stage=url_parsing", log_output)
+        self.assertIn("exception_class=ValueError", log_output)
+        for sensitive_detail in (
+            "synthetic-user",
+            "synthetic-password",
+            "synthetic-host.example",
+            "cyberaware",
+        ):
+            self.assertNotIn(sensitive_detail, log_output)
+
+    def test_postgresql_invalid_port_logs_port_parsing_stage(self) -> None:
+        app = create_app(
+            {
+                "TESTING": True,
+                "DATABASE_URL": (
+                    "postgresql://synthetic-user:synthetic-password@"
+                    "synthetic-host.example:not-a-port/cyberaware"
+                ),
+            }
+        )
+        with app.app_context():
+            with self.assertLogs("app", level="ERROR") as logged:
+                with self.assertRaisesRegex(
+                    DatabaseUnavailableError,
+                    "configured PostgreSQL database is unavailable",
+                ):
+                    _postgres_engine()
+
+        log_output = " ".join(logged.output)
+        self.assertIn("failure_stage=port_parsing", log_output)
+        self.assertIn("exception_class=ValueError", log_output)
+        self.assertIn("error_category=invalid_configuration", log_output)
+        for sensitive_detail in (
+            "synthetic-user",
+            "synthetic-password",
+            "synthetic-host.example",
+            "cyberaware",
+        ):
+            self.assertNotIn(sensitive_detail, log_output)
+
+    def test_postgresql_sqlalchemy_url_parse_failure_logs_safe_diagnostics(
+        self,
+    ) -> None:
+        app = create_app(
+            {
+                "TESTING": True,
+                "DATABASE_URL": (
+                    "postgresql://synthetic-user:synthetic-password@"
+                    "synthetic-host.example/cyberaware"
+                ),
+            }
+        )
+        with patch(
+            "backend.database.make_url",
+            side_effect=ValueError("synthetic URL parse detail"),
+        ):
+            with app.app_context():
+                with self.assertLogs("app", level="ERROR") as logged:
+                    with self.assertRaisesRegex(
+                        DatabaseUnavailableError,
+                        "configured PostgreSQL database is unavailable",
+                    ):
+                        _postgres_engine()
+
+        log_output = " ".join(logged.output)
+        self.assertIn("failure_stage=url_parsing", log_output)
+        self.assertIn("error_category=invalid_configuration", log_output)
+        self.assertNotIn("synthetic URL parse detail", log_output)
+
+    def test_postgresql_driver_import_failure_logs_driver_setup_stage(self) -> None:
+        app = create_app(
+            {
+                "TESTING": True,
+                "DATABASE_URL": (
+                    "postgresql://synthetic-user:synthetic-password@"
+                    "synthetic-host.example/cyberaware"
+                ),
+            }
+        )
+        with patch(
+            "backend.database.create_engine",
+            side_effect=ImportError("synthetic driver setup detail"),
+        ):
+            with app.app_context():
+                with self.assertLogs("app", level="ERROR") as logged:
+                    with self.assertRaisesRegex(
+                        DatabaseUnavailableError,
+                        "configured PostgreSQL database is unavailable",
+                    ):
+                        _postgres_engine()
+
+        log_output = " ".join(logged.output)
+        self.assertIn("failure_stage=driver_setup", log_output)
+        self.assertIn("error_category=dependency_import", log_output)
+        self.assertNotIn("synthetic driver setup detail", log_output)
+
+    def test_postgresql_driver_configuration_value_error_logs_safe_stage(
+        self,
+    ) -> None:
+        class SyntheticURL:
+            drivername = "postgresql"
+
+            def set(self, **_kwargs: object) -> SyntheticURL:
+                raise ValueError("synthetic driver configuration detail")
+
+        app = create_app(
+            {
+                "TESTING": True,
+                "DATABASE_URL": (
+                    "postgresql://synthetic-user:synthetic-password@"
+                    "synthetic-host.example/cyberaware"
+                ),
+            }
+        )
+        with patch("backend.database.make_url", return_value=SyntheticURL()):
+            with app.app_context():
+                with self.assertLogs("app", level="ERROR") as logged:
+                    with self.assertRaisesRegex(
+                        DatabaseUnavailableError,
+                        "configured PostgreSQL database is unavailable",
+                    ):
+                        _postgres_engine()
+
+        log_output = " ".join(logged.output)
+        self.assertIn("failure_stage=driver_setup", log_output)
+        self.assertIn("error_category=invalid_configuration", log_output)
+        self.assertNotIn("synthetic driver configuration detail", log_output)
+
+    def test_postgresql_engine_value_error_logs_engine_creation_stage(self) -> None:
+        app = create_app(
+            {
+                "TESTING": True,
+                "DATABASE_URL": (
+                    "postgresql://synthetic-user:synthetic-password@"
+                    "synthetic-host.example/cyberaware"
+                ),
+            }
+        )
+        with patch(
+            "backend.database.create_engine",
+            side_effect=ValueError("synthetic engine setup detail"),
+        ):
+            with app.app_context():
+                with self.assertLogs("app", level="ERROR") as logged:
+                    with self.assertRaisesRegex(
+                        DatabaseUnavailableError,
+                        "configured PostgreSQL database is unavailable",
+                    ):
+                        _postgres_engine()
+
+        log_output = " ".join(logged.output)
+        self.assertIn(
+            "failure_stage=sqlalchemy_engine_creation",
+            log_output,
+        )
+        self.assertIn("error_category=invalid_configuration", log_output)
+        self.assertNotIn("synthetic engine setup detail", log_output)
 
     def test_test_apps_ignore_environment_postgresql_url_and_use_clean_sqlite(
         self,

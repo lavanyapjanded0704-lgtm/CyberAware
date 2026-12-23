@@ -203,6 +203,11 @@ def _postgres_url() -> str | None:
     try:
         parsed_url = urlsplit(configured_url)
     except ValueError as error:
+        current_app.logger.error(
+            "Configured PostgreSQL URL could not be parsed "
+            "(failure_stage=url_parsing, exception_class=%s).",
+            type(error).__name__,
+        )
         raise RuntimeError(
             "CYBERAWARE_DATABASE_URL must be a valid PostgreSQL URL."
         ) from error
@@ -232,11 +237,21 @@ def _postgres_engine() -> Engine:
     configured_url = _postgres_url()
     if configured_url is None:
         raise RuntimeError("A PostgreSQL database URL is required.")
+    failure_stage = "url_parsing"
     try:
-        url = make_url(configured_url)
+        try:
+            url = make_url(configured_url)
+        except ValueError:
+            try:
+                urlsplit(configured_url).port
+            except ValueError:
+                failure_stage = "port_parsing"
+            raise
+        failure_stage = "driver_setup"
         if url.drivername in {"postgres", "postgresql"}:
             url = url.set(drivername="postgresql+psycopg")
         url = url.set(query={**url.query, "sslmode": "require"})
+        failure_stage = "sqlalchemy_engine_creation"
         engine = create_engine(
             url,
             pool_pre_ping=True,
@@ -249,13 +264,15 @@ def _postgres_engine() -> Engine:
     except (ImportError, ValueError) + _SQLALCHEMY_ERRORS as error:
         if isinstance(error, ImportError):
             error_category = "dependency_import"
+            failure_stage = "driver_setup"
         elif isinstance(error, ValueError):
             error_category = "invalid_configuration"
         else:
             error_category = "sqlalchemy_engine_setup"
         current_app.logger.error(
             "Configured PostgreSQL engine could not be created "
-            "(exception_class=%s, error_category=%s).",
+            "(failure_stage=%s, exception_class=%s, error_category=%s).",
+            failure_stage,
             type(error).__name__,
             error_category,
         )
