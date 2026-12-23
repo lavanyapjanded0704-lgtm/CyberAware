@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 import pickle
 from functools import lru_cache
@@ -138,10 +140,25 @@ SAFETY_RECOMMENDATIONS = [
 @lru_cache(maxsize=1)
 def _load_model_bundle(model_path: str | None = None) -> dict[str, object]:
     artifact_path = Path(model_path) if model_path else MODEL_PATH
+
     if not artifact_path.is_file():
-        raise ModelUnavailableError(
-            "Digital-arrest text model is not trained. Run ml/train_digital_arrest_model.py first."
-        )
+        encoded_path = artifact_path.with_name(artifact_path.name + ".b64")
+        if not encoded_path.is_file():
+            raise ModelUnavailableError(
+                "Digital-arrest text model is not available."
+            )
+        try:
+            encoded_text = b"".join(encoded_path.read_bytes().split())
+            model_bytes = base64.b64decode(encoded_text, validate=True)
+            decoded_directory = Path("/tmp/cyberaware-models")
+            decoded_directory.mkdir(parents=True, exist_ok=True)
+            artifact_path = decoded_directory / artifact_path.name
+            artifact_path.write_bytes(model_bytes)
+        except (OSError, ValueError, binascii.Error) as error:
+            raise ModelUnavailableError(
+                "The encoded digital-arrest model could not be decoded."
+            ) from error
+
     try:
         bundle = joblib.load(artifact_path)
     except (
@@ -152,10 +169,12 @@ def _load_model_bundle(model_path: str | None = None) -> dict[str, object]:
         pickle.UnpicklingError,
         AttributeError,
         TypeError,
+        KeyError,
     ) as error:
         raise ModelUnavailableError(
             "The digital-arrest text model artifact could not be loaded."
         ) from error
+
     if (
         not isinstance(bundle, dict)
         or "vectorizer" not in bundle
@@ -165,8 +184,9 @@ def _load_model_bundle(model_path: str | None = None) -> dict[str, object]:
         raise ModelUnavailableError(
             "The digital-arrest model artifact is incompatible; retrain it."
         )
-    return bundle
 
+    return bundle
+  
 
 def _split_rule_clauses(message: str) -> list[str]:
     """Split text at sentence, conjunction and label boundaries."""
